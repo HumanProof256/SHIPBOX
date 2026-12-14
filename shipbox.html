@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHIPBOX // 1-2-3 Instant Code Launcher</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { background: #0d1117; color: #e6edf3; min-height: 100vh; display: flex; flex-direction: column; }
+  header {
+    background: #161b22; border-bottom: 1px solid #30363d;
+    padding: 14px 24px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.2rem; letter-spacing: 1px; color: #fff; }
+  .brand span { background: #238636; color: #fff; font-size: 0.72rem; padding: 3px 8px; border-radius: 20px; }
+  .layout { display: grid; grid-template-columns: 240px 1fr; flex: 1; }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+
+  /* Sidebar Vault */
+  aside { background: #010409; border-right: 1px solid #30363d; padding: 18px; }
+  aside h3 { font-size: 0.78rem; text-transform: uppercase; color: #8b949e; letter-spacing: 1px; margin-bottom: 12px; }
+  .repo-item {
+    padding: 10px 12px; border-radius: 8px; background: #161b22; border: 1px solid #30363d;
+    margin-bottom: 8px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+    font-size: 0.88rem; font-weight: 700;
+  }
+  .repo-item:hover { border-color: #58a6ff; }
+  .del-x { color: #f85149; font-weight: 900; padding: 2px 6px; }
+
+  /* Main 1-2-3 Workspace */
+  main { padding: 24px; max-width: 960px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+  .step-card {
+    background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 18px;
+  }
+  .step-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+  .step-num {
+    width: 28px; height: 28px; border-radius: 50%; background: #238636; color: #fff;
+    font-weight: 900; display: flex; align-items: center; justify-content: center; font-size: 0.9rem;
+  }
+  .step-head h2 { font-size: 1.05rem; color: #fff; }
+  input[type="text"] {
+    width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #30363d;
+    background: #0d1117; color: #fff; font-size: 0.95rem; font-weight: 700; margin-bottom: 12px;
+  }
+  .paste-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 680px) { .paste-grid { grid-template-columns: 1fr; } }
+  textarea {
+    width: 100%; height: 150px; padding: 12px; border-radius: 8px; border: 1px solid #30363d;
+    background: #010409; color: #7ee787; font-family: Consolas, monospace; font-size: 0.82rem; resize: vertical;
+  }
+  label { display: block; font-size: 0.75rem; font-weight: 800; color: #8b949e; margin-bottom: 5px; text-transform: uppercase; }
+  .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  button.action {
+    padding: 12px 20px; border-radius: 8px; border: none; font-weight: 800; font-size: 0.92rem;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .btn-green { background: #238636; color: #fff; }
+  .btn-green:hover { background: #2ea043; }
+  .btn-blue { background: #1f6feb; color: #fff; }
+  .btn-blue:hover { background: #388bfd; }
+  .btn-gray { background: #21262d; color: #c9d1d9; border: 1px solid #30363d; }
+  #preview-box {
+    width: 100%; height: 460px; border: 1px solid #30363d; border-radius: 10px;
+    background: #000; display: none; margin-top: 14px;
+  }
+  #status-bar { font-size: 0.85rem; color: #3fb950; font-weight: 700; margin-top: 8px; min-height: 20px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">⚡ SHIPBOX <span>1-2-3 INSTANT LAUNCHER</span></div>
+  <button class="action btn-gray" onclick="clearEditor()">+ NEW FILE</button>
+</header>
+
+<div class="layout">
+  <aside>
+    <h3>📁 Saved Projects (Offline)</h3>
+    <div id="vault-list"></div>
+  </aside>
+
+  <main>
+    <!-- STEP 1 -->
+    <div class="step-card">
+      <div class="step-head"><div class="step-num">1</div><h2>Name Your File & Paste Part 1 + Part 2</h2></div>
+      <label>File Name</label>
+      <input type="text" id="file-name" value="index.html" placeholder="e.g., index.html or orbit-putt.html">
+      <div class="paste-grid">
+        <div>
+          <label>Paste Part 1 (Top Half)</label>
+          <textarea id="part1" placeholder="Paste Part 1 code here..."></textarea>
+        </div>
+        <div>
+          <label>Paste Part 2 (Bottom Half — Optional)</label>
+          <textarea id="part2" placeholder="Paste Part 2 (or Part 2 + Part 3) here..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2 -->
+    <div class="step-card">
+      <div class="step-head"><div class="step-num">2</div><h2>Test & Play Immediately</h2></div>
+      <div class="btn-row">
+        <button class="action btn-blue" onclick="runLive()">▶ RUN LIVE PREVIEW</button>
+        <button class="action btn-gray" onclick="openNewTab()">↗ OPEN FULLSCREEN TAB</button>
+      </div>
+      <iframe id="preview-box" sandbox="allow-scripts allow-same-origin allow-modals"></iframe>
+    </div>
+
+    <!-- STEP 3 -->
+    <div class="step-card">
+      <div class="step-head"><div class="step-num">3</div><h2>Save to Vault & Export for SD Card / GitHub</h2></div>
+      <div class="btn-row">
+        <button class="action btn-green" onclick="saveAndDownload()">💾 SAVE & DOWNLOAD .HTML</button>
+        <button class="action btn-gray" onclick="copyCombined()">📋 COPY FULL COMBINED CODE</button>
+      </div>
+      <div id="status-bar"></div>
+    </div>
+  </main>
+</div>
+<script>
+const p1El = document.getElementById('part1');
+const p2El = document.getElementById('part2');
+const nameEl = document.getElementById('file-name');
+const statusEl = document.getElementById('status-bar');
+const frameEl = document.getElementById('preview-box');
+
+function notify(msg) {
+  statusEl.textContent = msg;
+  setTimeout(() => { if (statusEl.textContent === msg) statusEl.textContent = ''; }, 3000);
+}
+
+function getCombinedCode() {
+  return (p1El.value.trim() + '\n' + p2El.value.trim()).trim();
+}
+
+function runLive() {
+  const code = getCombinedCode();
+  if (!code) { notify('⚠️ Paste your code in Step 1 first!'); return; }
+  frameEl.style.display = 'block';
+  frameEl.srcdoc = code;
+  notify('▶ Running live preview!');
+}
+
+function openNewTab() {
+  const code = getCombinedCode();
+  if (!code) { notify('⚠️ Paste your code in Step 1 first!'); return; }
+  const blob = new Blob([code], { type: 'text/html' });
+  const url = URL.createObjectURL(blob);
+  window.open(url, '_blank');
+}
+
+function saveAndDownload() {
+  const code = getCombinedCode();
+  if (!code) { notify('⚠️ Nothing to save yet—paste your code in Step 1!'); return; }
+  let fname = nameEl.value.trim() || 'index.html';
+  if (!fname.endsWith('.html')) fname += '.html';
+
+  // 1. Save to local offline vault
+  const vault = JSON.parse(localStorage.getItem('shipbox_vault') || '{}');
+  vault[fname] = { p1: p1El.value, p2: p2El.value, updated: Date.now() };
+  localStorage.setItem('shipbox_vault', JSON.stringify(vault));
+  renderVault();
+
+  // 2. Trigger instant .html download for SD card or GitHub
+  const blob = new Blob([code], { type: 'text/html' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  a.click();
+  notify(`✅ Saved "${fname}" to Vault & downloaded file!`);
+}
+
+function copyCombined() {
+  const code = getCombinedCode();
+  if (!code) { notify('⚠️ Paste code first!'); return; }
+  navigator.clipboard.writeText(code);
+  notify('📋 Full combined code copied to clipboard—ready to paste into GitHub!');
+}
+
+function clearEditor() {
+  nameEl.value = 'index.html';
+  p1El.value = '';
+  p2El.value = '';
+  frameEl.style.display = 'none';
+  notify('🆕 Ready for a new project!');
+}
+
+function renderVault() {
+  const list = document.getElementById('vault-list');
+  const vault = JSON.parse(localStorage.getItem('shipbox_vault') || '{}');
+  const keys = Object.keys(vault);
+  list.innerHTML = keys.length ? '' : '<p style="font-size:0.8rem;color:#8b949e;">No saved files yet. Save a build in Step 3!</p>';
+  keys.forEach(k => {
+    const row = document.createElement('div');
+    row.className = 'repo-item';
+    row.innerHTML = `<span>📄 ${k}</span><span class="del-x" title="Delete">✕</span>`;
+    row.querySelector('span').onclick = () => {
+      nameEl.value = k;
+      p1El.value = vault[k].p1;
+      p2El.value = vault[k].p2;
+      runLive();
+      notify(`📂 Loaded "${k}"`);
+    };
+    row.querySelector('.del-x').onclick = e => {
+      e.stopPropagation();
+      delete vault[k];
+      localStorage.setItem('shipbox_vault', JSON.stringify(vault));
+      renderVault();
+    };
+    list.appendChild(row);
+  });
+}
+
+renderVault();
+</script>
+</body>
+</html>
